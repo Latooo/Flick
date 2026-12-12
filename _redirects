@@ -1,0 +1,5 @@
+# Dominio propio: todo lo que entre por la direccion vieja de Netlify va a flickbga.com.
+# 301 = mudanza permanente (Google pasa el posicionamiento al dominio nuevo).
+# "!" fuerza la regla aunque el archivo exista. La ruta y el ?ref se conservan.
+https://flickcol.netlify.app/*  https://flickbga.com/:splat  301!
+http://flickcol.netlify.app/*   https://flickbga.com/:splat  301!

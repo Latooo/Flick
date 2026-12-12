@@ -2,7 +2,7 @@
 
 **Tienda de periféricos gaming importados en Bucaramanga, Colombia.**
 
-Catálogo en línea: **https://flickcol.netlify.app**
+Catálogo en línea: **https://flickbga.com**
 
 ## Qué es Flick
 
