@@ -205,6 +205,12 @@ function renderDelivery(e) {
       <p class="dcard-big">Envío gratis desde <span class="mono">${money(z.gratis_desde)}</span></p>
       <p class="dcard-note">Por debajo de ese valor, el envío cuesta <span class="mono">${money(z.costo)}</span>.</p>
     </li>` : '';
+  const national = hasValue(e.nacional) ? `
+    <li class="dcard">
+      <p class="dcard-eyebrow">Resto de Colombia</p>
+      <h3 class="dcard-title">Envíos nacionales</h3>
+      <p class="dcard-note">${esc(e.nacional)}.</p>
+    </li>` : '';
   const pickup = hasValue(e.recogida) ? `
     <li class="dcard">
       <p class="dcard-eyebrow">Recogida</p>
@@ -217,7 +223,7 @@ function renderDelivery(e) {
       <p class="dcard-big"><span class="mono dcard-num">${esc(e.garantia_meses)}</span> ${e.garantia_meses === 1 ? 'mes' : 'meses'}</p>
       <p class="dcard-note">Respaldo directo con nosotros en cada producto.</p>
     </li>` : '';
-  $('#deliveryGrid').innerHTML = zone(e.zona_1, 1) + zone(e.zona_2, 2) + pickup + warranty;
+  $('#deliveryGrid').innerHTML = zone(e.zona_1, 1) + zone(e.zona_2, 2) + zone(e.zona_3, 3) + national + pickup + warranty;
 }
 
 // Only "FLICK" gets the letter-spans/hover treatment — renderFooter is driven by

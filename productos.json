@@ -34,10 +34,16 @@
         "costo": 5000
       },
       "zona_2": {
-        "nombre": "Floridablanca y Piedecuesta",
-        "gratis_desde": 150000,
+        "nombre": "Floridablanca",
+        "gratis_desde": 100000,
         "costo": 10000
       },
+      "zona_3": {
+        "nombre": "Piedecuesta",
+        "gratis_desde": 150000,
+        "costo": 15000
+      },
+      "nacional": "Enviamos a toda Colombia por Interrapidísimo. Pagas el producto y el envío cuando lo recibes",
       "recogida": "Recogida en bodega, coordinamos por WhatsApp",
       "garantia_meses": 1
     },

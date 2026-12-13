@@ -23,7 +23,8 @@ El stock cambia seguido: el catálogo es la fuente actualizada, y los productos 
 
 - Se elige el producto en el catálogo y se pide por WhatsApp desde el botón de cada producto.
 - Pago contraentrega; no hay pasarela de pago.
-- Entrega en Bucaramanga, Girón, Floridablanca y Piedecuesta, o recogida en bodega.
+- Entrega a domicilio en Bucaramanga, Girón, Floridablanca y Piedecuesta, o recogida en bodega.
+- Envíos al resto de Colombia por Interrapidísimo, con pago al recibir.
 - Garantía de 1 mes.
 
 ## Quiénes somos
@@ -39,7 +40,7 @@ Sitio estático: HTML, CSS y JS sin build. Los productos se leen de Supabase (ve
 
 | Archivo | Para qué |
 |---|---|
-| `index.html` | Estructura de la página |
+| `index.html` | Estructura de la página. También lleva escritos a mano (no dependen de JS): zonas de entrega, redes, pie, preguntas frecuentes y los datos estructurados del negocio |
 | `styles.css` | Estilos |
 | `app.js` | Carga los productos (Supabase, con respaldo a `productos.json`) y arma el catálogo |
 | `productos.json` | Datos de la tienda y categorías; respaldo de los productos |
@@ -53,7 +54,16 @@ Sitio estático: HTML, CSS y JS sin build. Los productos se leen de Supabase (ve
 | `supabase/` | SQL de la base de datos |
 | `scripts/` | Utilidades de Python |
 | `.github/workflows/` | Keep-alive de Supabase |
-| `robots.txt` | Pide a los buscadores no indexar `/admin/` |
+| `robots.txt` | Pide a los buscadores no indexar `/admin/` y les dice dónde está el sitemap |
+| `sitemap.xml` | Lista de páginas para buscadores |
+
+### Lo que hay que mantener igual en dos sitios
+
+Para que la página se lea sin JavaScript (buscadores y asistentes de IA), parte del contenido está escrito directamente en `index.html`. `app.js` lo vuelve a pintar con los datos de `productos.json`, así que **si cambia un dato hay que cambiarlo en los dos lados**:
+
+- **Zonas y costos de entrega:** `sitio.entrega` en `productos.json`, la lista `#deliveryGrid` de `index.html` y la pregunta "¿A dónde entregan…?" de las preguntas frecuentes.
+- **Preguntas frecuentes:** la sección `#preguntas` de `index.html` y el bloque `FAQPage` del `<head>` (mismo texto).
+- **WhatsApp, redes y ciudad:** `sitio` en `productos.json`, el pie de `index.html` y el bloque `Store` del `<head>`.
 
 ## Productos y panel de administrador
 

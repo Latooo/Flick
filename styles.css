@@ -297,6 +297,8 @@ img, svg { display: block; max-width: 100%; }
   padding: 4px 16px 3px;
   margin-bottom: 28px;
 }
+h1.pill { line-height: 1.7; text-wrap: balance; }   /* same line box the old <p> pill had */
+@media (max-width: 420px) { h1.pill { font-size: .95rem; letter-spacing: 1.5px; padding-inline: 14px; } }
 .pill-dot {
   width: 8px; height: 8px; border-radius: 50%;
   background: var(--accent);
@@ -304,7 +306,10 @@ img, svg { display: block; max-width: 100%; }
 }
 @keyframes pulse { 50% { opacity: .35; } }
 
-.hero-title {
+.hero-title {   /* the slogan: a <p> styled as the display heading (the real <h1> is the pill above it) */
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
   font-size: clamp(3.5rem, 11vw, 7rem);
   line-height: .88;
   letter-spacing: 1px;
@@ -583,7 +588,7 @@ body.modal-open { overflow: hidden; }
 .delivery-lead strong { color: var(--text); }
 .delivery-grid {
   display: grid; gap: 20px; margin-top: 32px;
-  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));   /* 6 cards: 3 + 3 on desktop */
 }
 .dcard {
   background: var(--bg); border: 1px solid var(--line-strong); border-radius: var(--radius);
@@ -596,6 +601,42 @@ body.modal-open { overflow: hidden; }
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .dcard-num { font-size: 3rem; color: var(--accent); font-weight: 700; line-height: 1; }
 .dcard-warranty { border-color: var(--accent); }
+
+/* ---------- preguntas frecuentes ---------- */
+.faq { padding-block: 72px; scroll-margin-top: calc(var(--header-h) + var(--marquee-h) + env(safe-area-inset-top, 0px) + 8px); }
+.intro-veil.delivery ~ .faq { opacity: 0; }   /* hidden with the rest of the page while the intro plays */
+.faq-list { margin-top: 32px; max-width: 78ch; border-top: 1px solid var(--line-strong); }
+@media (min-width: 960px) {   /* title on the left, questions on the right */
+  .faq > .container { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 56px; align-items: start; }
+  .faq-head { position: sticky; top: calc(var(--header-h) + var(--marquee-h) + 32px); }
+  .faq-list { margin-top: 0; max-width: none; }
+}
+.faq-item { border-bottom: 1px solid var(--line-strong); scroll-margin-top: calc(var(--header-h) + var(--marquee-h) + 8px); }
+.faq-item summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 18px 4px; cursor: pointer; list-style: none;
+  transition: color .2s ease;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after {   /* plus that turns into a minus */
+  content: ''; flex: none; width: 14px; height: 14px;
+  background:
+    linear-gradient(var(--accent), var(--accent)) center / 100% 2px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) center / 2px 100% no-repeat;
+  transition: transform .25s ease;
+}
+.faq-item[open] summary::after { background-size: 100% 2px, 0 0; transform: rotate(180deg); }
+.faq-item summary:hover .faq-q, .faq-item[open] .faq-q { color: var(--accent); }
+.faq-q { font-size: clamp(1.25rem, 2.6vw, 1.5rem); letter-spacing: 1px; line-height: 1.15; text-wrap: balance; transition: color .2s ease; }
+.faq-a { padding: 0 4px 22px; max-width: 68ch; color: var(--muted); display: grid; gap: 10px; }
+.faq-a ul, .faq-a ol { display: grid; gap: 6px; padding-left: 1.3em; }
+.faq-a ul { list-style: disc; }
+.faq-a ol { list-style: decimal; margin: 0; }
+.faq-a li::marker { color: var(--accent); }
+.faq-more { margin-top: 20px; color: var(--muted); }
+.faq-more a, .foot-faq { color: var(--text); border-bottom: 1px solid var(--accent); transition: var(--transition); }
+.faq-more a:hover, .foot-faq:hover { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .faq-item summary::after, .faq-q { transition: none; } }
 
 /* ---------- footer ---------- */
 .site-footer { padding-block: 56px 96px; border-top: 1px solid var(--line); }
