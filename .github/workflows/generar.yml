@@ -2,9 +2,14 @@ name: Generar páginas del catálogo
 
 # Lee los productos de Supabase (solo lectura) y pone al día las páginas de producto,
 # las tarjetas del inicio, el sitemap y productos.json. Solo hace commit si algo cambió.
-# OJO: un commit en main dispara un deploy de Netlify (15 créditos).
-# Por ahora se corre a mano (pestaña Actions, "Run workflow") o al cambiar el generador en dev.
+#
+# OJO: un commit en main dispara un deploy de Netlify (15 créditos de 300 al mes).
+# Por eso la corrida diaria tiene un tope mensual (TOPE_MES). Al llegar al tope deja de
+# publicar, abre un issue de aviso y espera al mes siguiente. Una corrida a mano
+# ("Run workflow") publica aunque el tope esté alcanzado, pero también cuenta.
 on:
+  schedule:
+    - cron: '23 8 * * *'   # todos los días a las 3:23 a. m. de Colombia (08:23 UTC)
   workflow_dispatch:
   push:
     branches: [dev]
@@ -14,10 +19,15 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: generar-${{ github.ref }}
   cancel-in-progress: false
+
+env:
+  TOPE_MES: 8
+  MENSAJE: 'Catalogo: paginas al dia con el panel'
 
 jobs:
   generar:
@@ -32,14 +42,33 @@ jobs:
         run: python3 scripts/generar_sitio.py
 
       - name: Guardar si hubo cambios
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENTO: ${{ github.event_name }}
         run: |
           git add -A producto index.html sitemap.xml productos.json
           if git diff --cached --quiet; then
             echo "Sin cambios: no hay commit ni deploy."
             exit 0
           fi
+
+          # Publicaciones automáticas de este mes (hora de Colombia), contadas por el mensaje del commit.
+          MES="$(TZ=America/Bogota date +%Y-%m)"
+          HECHAS="$(git log --since="${MES}-01T00:00:00-05:00" --fixed-strings --grep="$MENSAJE" --format=%H | wc -l)"
+          echo "Publicaciones automáticas en ${MES}: ${HECHAS} de ${TOPE_MES}."
+
+          if [ "$EVENTO" = "schedule" ] && [ "$HECHAS" -ge "$TOPE_MES" ]; then
+            TITULO="Tope de publicaciones automáticas alcanzado (${MES})"
+            echo "::warning::${TITULO}. Hay cambios del panel sin publicar."
+            YA="$(gh issue list --state all --search "\"${TITULO}\" in:title" --json number --jq length || echo 1)"
+            if [ "$YA" = "0" ]; then
+              gh issue create --title "$TITULO" --body "El generador ya publicó ${HECHAS} veces este mes y el tope es ${TOPE_MES}. Hay cambios del panel que no se han pasado a las páginas estáticas. Quien abre la página sigue viendo precio y disponibilidad al día, porque el navegador consulta el panel. Para publicar de todas formas: pestaña Actions, \"Generar páginas del catálogo\", \"Run workflow\" (gasta un deploy de Netlify). El mes siguiente vuelve a publicar solo." || true
+            fi
+            exit 0
+          fi
+
           # Mismo autor del último commit que tocó el generador (no se escribe ningún correo aquí).
           git config user.name  "$(git log -1 --format=%an -- scripts/generar_sitio.py)"
           git config user.email "$(git log -1 --format=%ae -- scripts/generar_sitio.py)"
-          git commit -m "Catalogo: paginas al dia con el panel"
+          git commit -m "$MENSAJE"
           git push

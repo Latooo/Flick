@@ -126,7 +126,11 @@ python3 scripts/generar_sitio.py --revisar    # no escribe; dice qué cambiaría
 python3 scripts/generar_sitio.py --fuente json  # pruebas sin red, con productos.json
 ```
 
-También está el workflow `Generar páginas del catálogo` (pestaña Actions, "Run workflow"), que corre el script y hace commit solo si algo cambió. Un commit en `main` dispara un deploy de Netlify.
+El workflow `Generar páginas del catálogo` corre el script todos los días a las 3:23 a. m. (hora de Colombia) y hace commit en `main` solo si algo cambió. Cada commit dispara un deploy de Netlify, así que tiene un tope de 8 publicaciones automáticas al mes: al llegar ahí deja de publicar, abre un issue de aviso en el repo y sigue al mes siguiente. También se puede correr a mano (pestaña Actions, "Run workflow"); a mano publica aunque el tope esté alcanzado.
+
+Como el workflow escribe en `main`, antes de trabajar en otra rama hay que traer `main`.
+
+GitHub pausa los workflows con horario si el repo pasa 60 días sin commits. Si eso pasa, se reactivan desde la pestaña Actions.
 
 Si Supabase no responde, llega una lista vacía o de repente llega menos de la mitad de los productos, el script no escribe nada.
 
