@@ -638,6 +638,47 @@ body.modal-open { overflow: hidden; }
 .faq-more a:hover, .foot-faq:hover { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .faq-item summary::after, .faq-q { transition: none; } }
 
+
+/* ---------- catalog cards written in the HTML (before app.js paints its own) ---------- */
+.card-static { display: flex; flex-direction: column; flex: 1; }
+
+/* ---------- link to the product page, inside the modal ---------- */
+.modal-page { margin-top: 14px; text-align: center; font-size: .9rem; }
+.modal-page a { color: var(--muted); border-bottom: 1px solid var(--line-strong); transition: var(--transition); }
+.modal-page a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ---------- product page (/producto/<id>/, written by scripts/generar_sitio.py) ---------- */
+.pdp { padding-block: 24px 56px; }
+.migas ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: .85rem; color: var(--muted); }
+.migas li + li::before { content: '/'; margin-right: 8px; color: var(--line-strong); }
+.migas a { transition: var(--transition); }
+.migas a:hover { color: var(--accent); }
+.migas [aria-current] { color: var(--text); }
+.pdp-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 20px; }
+@media (min-width: 768px) {
+  .pdp-body { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px; }
+  .pdp .gallery { position: sticky; top: calc(var(--header-h) + 24px); align-self: start; }
+}
+.pdp-name { font-size: clamp(2rem, 6vw, 3.2rem); letter-spacing: 1px; line-height: 1; margin-top: 4px; text-wrap: balance; }
+.pdp-estado { margin-top: 12px; color: var(--hot); font-weight: 600; }
+.pdp-h2 { font-size: 1.5rem; letter-spacing: 1px; line-height: 1.1; margin-top: 32px; }
+.pdp .specs { margin-top: 12px; }
+.pdp-compra, .pdp-otros { padding-block: 40px; border-top: 1px solid var(--line); }
+.pdp-compra .pdp-h2, .pdp-otros .pdp-h2 { margin-top: 0; }
+.pdp-lista { margin-top: 16px; display: grid; gap: 8px; max-width: 70ch; color: var(--muted); }
+.pdp-lista strong { color: var(--text); font-weight: 600; }
+.pdp-enlaces { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px 14px; }
+.pdp-enlaces li { display: inline-flex; align-items: center; gap: 8px; }
+.pdp-enlaces a {
+  display: inline-block; border: 1px solid var(--line-strong); border-radius: 999px;
+  padding: 6px 16px; font-weight: 600; font-size: .9rem; transition: var(--transition);
+}
+.pdp-enlaces a:hover { border-color: var(--accent); color: var(--accent); }
+.pdp-agotado { font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.pdp-mas { margin-top: 20px; }
+.pdp-mas a { color: var(--text); border-bottom: 1px solid var(--accent); transition: var(--transition); }
+.pdp-mas a:hover { color: var(--accent); }
+
 /* ---------- footer ---------- */
 .site-footer { padding-block: 56px 96px; border-top: 1px solid var(--line); }
 .footer-inner { display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); }

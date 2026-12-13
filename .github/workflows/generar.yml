@@ -1,0 +1,45 @@
+name: Generar páginas del catálogo
+
+# Lee los productos de Supabase (solo lectura) y pone al día las páginas de producto,
+# las tarjetas del inicio, el sitemap y productos.json. Solo hace commit si algo cambió.
+# OJO: un commit en main dispara un deploy de Netlify (15 créditos).
+# Por ahora se corre a mano (pestaña Actions, "Run workflow") o al cambiar el generador en dev.
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - 'scripts/generar_sitio.py'
+      - '.github/workflows/generar.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: generar-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Generar
+        run: python3 scripts/generar_sitio.py
+
+      - name: Guardar si hubo cambios
+        run: |
+          git add -A producto index.html sitemap.xml productos.json
+          if git diff --cached --quiet; then
+            echo "Sin cambios: no hay commit ni deploy."
+            exit 0
+          fi
+          # Mismo autor del último commit que tocó el generador (no se escribe ningún correo aquí).
+          git config user.name  "$(git log -1 --format=%an -- scripts/generar_sitio.py)"
+          git config user.email "$(git log -1 --format=%ae -- scripts/generar_sitio.py)"
+          git commit -m "Catalogo: paginas al dia con el panel"
+          git push

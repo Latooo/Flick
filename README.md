@@ -40,10 +40,12 @@ Sitio estático: HTML, CSS y JS sin build. Los productos se leen de Supabase (ve
 
 | Archivo | Para qué |
 |---|---|
-| `index.html` | Estructura de la página. También lleva escritos a mano (no dependen de JS): zonas de entrega, redes, pie, preguntas frecuentes y los datos estructurados del negocio |
+| `index.html` | Estructura de la página. También lleva escritos a mano (no dependen de JS): zonas de entrega, redes, pie, preguntas frecuentes y los datos estructurados del negocio. Las tarjetas del catálogo, entre las marcas `gen:catalogo`, las escribe el generador |
 | `styles.css` | Estilos |
 | `app.js` | Carga los productos (Supabase, con respaldo a `productos.json`) y arma el catálogo |
-| `productos.json` | Datos de la tienda y categorías; respaldo de los productos |
+| `productos.json` | Datos de la tienda y categorías; respaldo de los productos (la lista `productos` la pone al día el generador) |
+| `producto/` | Una página por producto (`/producto/<id>/`). Generadas: no se editan a mano |
+| `producto.js` | Menú, galería y precio al día de las páginas de producto |
 | `img/` | Fotos de producto (1600 × 1600) |
 | `img/thumb/` | Miniaturas WebP de las fotos (640 px para las tarjetas, 200 px para tiras y panel) |
 | `_headers` | Caché del navegador en Netlify para `img/` y `media/` |
@@ -53,9 +55,9 @@ Sitio estático: HTML, CSS y JS sin build. Los productos se leen de Supabase (ve
 | `img/vitrina/` | Imágenes de la vitrina, hechas con IA a partir de fotos reales (muro y vistas de cerca, WebP) |
 | `supabase/` | SQL de la base de datos |
 | `scripts/` | Utilidades de Python |
-| `.github/workflows/` | Keep-alive de Supabase |
+| `.github/workflows/` | Keep-alive de Supabase y generador de páginas del catálogo |
 | `robots.txt` | Pide a los buscadores no indexar `/admin/` y les dice dónde está el sitemap |
-| `sitemap.xml` | Lista de páginas para buscadores |
+| `sitemap.xml` | Lista de páginas para buscadores. Lo escribe el generador |
 
 ### Lo que hay que mantener igual en dos sitios
 
@@ -94,6 +96,7 @@ Para que la página se lea sin JavaScript (buscadores y asistentes de IA), parte
 | `json_a_seed.py` | Genera `supabase/seed.sql` a partir de `productos.json`. |
 | `verificar_supabase.py` | Compara la tabla con `productos.json` y comprueba que la clave pública no pueda escribir. |
 | `miniaturas.py` | Genera las miniaturas de `img/*.jpg` en `img/thumb/`. Correrlo cada vez que se agregue o cambie una foto en `img/` (necesita Pillow). |
+| `generar_sitio.py` | Lee los productos de Supabase y escribe `producto/<id>/index.html`, las tarjetas de `index.html`, `sitemap.xml` y la lista de `productos.json`. Solo librería estándar. |
 | `e2e_panel.py` | Prueba de punta a punta del panel con una cuenta admin (credenciales en variables de entorno `FLICK_TEST_EMAIL` y `FLICK_TEST_PASSWORD`). |
 
 ### Vitrina de teclados
@@ -104,6 +107,28 @@ Para que la página se lea sin JavaScript (buscadores y asistentes de IA), parte
 - La lámpara sale del producto: si está agotado (desde el panel), la lámpara se apaga sola. Al pasar el mouse se prende en azul, o en naranja si está agotado.
 - "Ver fotos reales" abre `/#producto=<id>`, que abre el modal de ese producto en el inicio.
 - Para cambiar un teclado de espacio o agregar uno nuevo hay que generar de nuevo el muro y su vista de cerca; la posición del espacio se mide sobre el muro.
+
+### Páginas de producto y generador
+
+Para que buscadores y asistentes de IA lean el catálogo sin ejecutar JavaScript, `scripts/generar_sitio.py` escribe HTML estático a partir de lo que hay en el panel:
+
+- una página por producto en `/producto/<id>/`, con título, descripción, fotos, specs y datos estructurados (`Product`; la oferta con precio solo va cuando el producto está disponible y tiene precio);
+- las tarjetas del catálogo dentro de `index.html` (cuando carga `app.js`, las reemplaza con los datos del momento);
+- `sitemap.xml` y la lista `productos` de `productos.json`.
+
+El panel sigue mandando: `app.js` y `producto.js` consultan Supabase al abrir la página y corrigen precio y disponibilidad si cambiaron después de la última generación.
+
+Cómo se corre:
+
+```
+python3 scripts/generar_sitio.py              # lee Supabase y escribe
+python3 scripts/generar_sitio.py --revisar    # no escribe; dice qué cambiaría
+python3 scripts/generar_sitio.py --fuente json  # pruebas sin red, con productos.json
+```
+
+También está el workflow `Generar páginas del catálogo` (pestaña Actions, "Run workflow"), que corre el script y hace commit solo si algo cambió. Un commit en `main` dispara un deploy de Netlify.
+
+Si Supabase no responde, llega una lista vacía o de repente llega menos de la mitad de los productos, el script no escribe nada.
 
 ### Keep-alive
 

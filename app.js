@@ -405,7 +405,7 @@ function renderGrid() {
         <div class="media${p.agotado ? ' is-agotado' : ''}">${mediaHTML(p, (p.fotos || [])[0], { thumb: 640 })}</div>
         <div class="card-body">
           <p class="brand">${esc(p.marca)}</p>
-          <h3 class="card-name">${esc(p.nombre)}</h3>
+          <h3 class="card-name"><a href="producto/${esc(p.id)}/" tabindex="-1">${esc(p.nombre)}</a></h3>
           ${hasValue(p.gancho) ? `<p class="card-hook">${esc(p.gancho)}</p>` : ''}
           ${priceHTML(p)}
         </div>
@@ -450,9 +450,14 @@ function setupCatalog() {
     if (a) setCategory(a.dataset.cat);
   });
   const grid = $('#grid');
+  // The name is a real link to the product page (crawlable, and it opens in a new tab with
+  // Ctrl/Cmd/Shift + click). A plain click opens the modal instead.
   grid.addEventListener('click', (e) => {
     const card = e.target.closest('.card');
-    if (card) openModal(card.dataset.id, card);
+    if (!card) return;
+    if (e.target.closest('a') && (e.ctrlKey || e.metaKey || e.shiftKey)) return;
+    e.preventDefault();
+    openModal(card.dataset.id, card);
   });
   grid.addEventListener('keydown', (e) => {
     const card = e.target.closest('.card');
@@ -491,6 +496,7 @@ function modalHTML(p) {
       ${hasValue(p.nota_honesta) ? `<div class="honest" role="note">${ICONS.warn}<div><p class="honest-title">Tenlo en cuenta</p><p>${esc(p.nota_honesta)}</p></div></div>` : ''}
       ${colores.length ? `<div class="chips"><span class="chips-label">Colores</span>${colores.map((c) => `<span class="chip">${esc(c)}</span>`).join('')}</div>` : ''}
       <a class="btn btn-wa" href="${esc(whatsappUrl(p))}" target="_blank" rel="noopener">${ICONS.wa}${p.agotado ? 'Preguntar si vuelve' : 'Pedir por WhatsApp'}</a>
+      <p class="modal-page"><a href="producto/${esc(p.id)}/">Abrir la página de este producto</a></p>
     </div>`;
 }
 
