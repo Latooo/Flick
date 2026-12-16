@@ -511,7 +511,7 @@
       "marca": "AULA",
       "categoria": "mouses",
       "destacado": false,
-      "agotado": false,
+      "agotado": true,
       "colores": [
         "Blanco con dibujo topográfico",
         "Negro"
