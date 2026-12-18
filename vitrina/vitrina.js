@@ -204,7 +204,7 @@ function panelHTML(p) {
     ${priceHTML(p)}
     <div class="vt-panel-actions">
       <a class="vt-real" href="${esc(realPhotosUrl(p))}">Ver fotos reales</a>
-      <a class="btn btn-wa" href="${esc(whatsappUrl(p))}" target="_blank" rel="noopener">${WA_ICON}${p.agotado ? 'Preguntar si vuelve' : 'Pedir por WhatsApp'}</a>
+      <a class="btn btn-wa" href="${esc(whatsappUrl(p))}" data-producto="${esc(p.id)}" target="_blank" rel="noopener">${WA_ICON}${p.agotado ? 'Preguntar si vuelve' : 'Pedir por WhatsApp'}</a>
     </div>
     <p class="vt-panel-note">Imagen demo hecha con IA: puede tener pequeñas diferencias.</p>`;
 }
@@ -292,7 +292,7 @@ function renderList() {
         <p class="brand">${esc(p.marca || '')}</p>
         <h2 class="vt-card-name">${esc(p.nombre)}${p.agotado ? ' <span class="agotado-tag">Agotado</span>' : ''}</h2>
         ${priceHTML(p)}
-        <a class="btn btn-wa" href="${esc(whatsappUrl(p))}" target="_blank" rel="noopener">${WA_ICON}${p.agotado ? 'Preguntar si vuelve' : 'Pedir por WhatsApp'}</a>
+        <a class="btn btn-wa" href="${esc(whatsappUrl(p))}" data-producto="${esc(p.id)}" target="_blank" rel="noopener">${WA_ICON}${p.agotado ? 'Preguntar si vuelve' : 'Pedir por WhatsApp'}</a>
         <a class="vt-real" href="${esc(realPhotosUrl(p))}">Ver fotos reales</a>
       </div>
     </li>`).join('');

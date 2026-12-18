@@ -24,8 +24,15 @@ const INV = {
   gasto: null
 };
 
+// pestaña Visitas (el código está al final del archivo)
+const VIS = { days: 30, origen: [], producto: [], nombres: new Map(), loaded: false, loading: null, error: '' };
+
 const CANALES = ['Marketplace', 'Instagram', 'WhatsApp', 'TikTok', 'Conocido', 'Discord'];
-const SECTIONS = { productos: ['listView'], inventario: ['invView'], resumen: ['resView'], gastos: ['gasView'] };
+// Cómo supo de Flick el cliente (columna inventario.origen). Misma lista que el check de 003_inventario.sql.
+const ORIGENES = ['Marketplace', 'Instagram', 'TikTok', 'Google', 'IA', 'Recomendado', 'Cartel o QR', 'Ya nos conocía', 'Otro'];
+// La columna origen llega con 003_inventario.sql: mientras no exista en la base, el panel no la usa.
+const hasOrigen = () => INV.units.length > 0 && 'origen' in INV.units[0];
+const SECTIONS = { productos: ['listView'], inventario: ['invView'], resumen: ['resView'], gastos: ['gasView'], visitas: ['visView'] };
 
 /* ---------- utilidades ---------- */
 // "hoy" en Bogotá, igual que hoy_bogota() en la base
@@ -107,7 +114,8 @@ function showSection(name) {
   document.querySelectorAll('.section-link').forEach((a) => {
     if (a.dataset.section === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
-  if (name !== 'productos') {
+  if (name === 'visitas') { renderVis(); if (!VIS.loaded) loadVis(); }
+  else if (name !== 'productos') {
     if (!INV.loaded) { renderSection(); loadInv(); } else renderSection();
   }
 }
@@ -117,6 +125,7 @@ window.addEventListener('hashchange', () => showSection(sectionFromHash()));
 window.onAppEnter = () => { showSection(sectionFromHash()); };
 window.onAppLogout = () => {
   INV.units = []; INV.resumen = []; INV.totales = null; INV.gastos = []; INV.loaded = false;
+  VIS.origen = []; VIS.producto = []; VIS.loaded = false; VIS.error = '';
   document.querySelectorAll('dialog[open]').forEach((d) => d.close());
 };
 
@@ -124,6 +133,7 @@ function renderSection() {
   if (INV.section === 'inventario') renderInv();
   else if (INV.section === 'resumen') renderRes();
   else if (INV.section === 'gastos') renderGastos();
+  else if (INV.section === 'visitas') renderVis();
 }
 
 /* ---------- Inventario ---------- */
@@ -277,7 +287,7 @@ function unitEl(u) {
   let detail;
   if (st === 'vendida') {
     detail = h('span', { class: 'udetail tnum' },
-      `Vendida ${fmtFecha(u.fecha_venta)} a ${money(u.precio_final)}${u.canal ? ' · ' + u.canal : ''}${u.combo ? ' · combo' : ''}${u.domicilio_neto ? ` · domicilio ${u.domicilio_neto > 0 ? '+' : '−'}${money(Math.abs(u.domicilio_neto))}` : ''} · `,
+      `Vendida ${fmtFecha(u.fecha_venta)} a ${money(u.precio_final)}${u.canal ? ' · ' + u.canal : ''}${u.origen ? ' · nos conoció por ' + u.origen : ''}${u.combo ? ' · combo' : ''}${u.domicilio_neto ? ` · domicilio ${u.domicilio_neto > 0 ? '+' : '−'}${money(Math.abs(u.domicilio_neto))}` : ''} · `,
       h('b', { class: (u.utilidad ?? 0) >= 0 ? 'pos' : 'neg', text: `utilidad ${money(u.utilidad)} (${pct(u.margen)})` }),
       u.dias_inventario !== null ? h('span', { class: 'rot ' + rotClass(u.dias_inventario), text: ` · ${dias(u.dias_inventario)}` }) : null);
   } else if (st === 'publicada') {
@@ -399,6 +409,13 @@ $('#sellCanal').addEventListener('click', (e) => {
 });
 
 // pills que llenan un input numérico (domicilio cobrado / costo del domicilio)
+$('#sellOrigen').replaceChildren(...ORIGENES.map((o) => h('button', { type: 'button', class: 'pill', 'data-origen': o, 'aria-pressed': 'false', text: o })));
+$('#sellOrigen').addEventListener('click', (e) => {
+  const b = e.target.closest('.pill'); if (!b) return;
+  const on = b.getAttribute('aria-pressed') !== 'true';
+  $('#sellOrigen').querySelectorAll('.pill').forEach((x) => x.setAttribute('aria-pressed', String(x === b && on)));
+});
+
 function bindPills(pillsId, inputId) {
   const sync = () => {
     const v = $('#' + inputId).value.replace(/[$\s.]/g, '');
@@ -497,6 +514,8 @@ function openSell(u) {
   $('#comboBox').hidden = true;
   $('#sellNota').value = '';
   $('#sellCanal').querySelectorAll('.pill').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+  $('#sellOrigen').querySelectorAll('.pill').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+  $('#sellOrigenField').hidden = !hasOrigen();
   syncCob(); syncDom(); sellCalc();
   errBox('sellError', '');
   $('#sellDialog').showModal();
@@ -517,6 +536,9 @@ $('#sellForm').addEventListener('submit', async (e) => {
     const combo = $('#sellCombo').checked && comboItems.length > 0;
     if ($('#sellCombo').checked && !comboItems.length) throw new Error('Agregá qué más se vendió en el combo, o desactivá "Fue en combo"');
     base = { fecha_venta: $('#sellFecha').value, canal: canalBtn.dataset.canal, combo };
+    // opcional: si no se le preguntó al cliente, queda vacío. En un combo va en todas las unidades.
+    const origenBtn = $('#sellOrigen [aria-pressed="true"]');
+    if (origenBtn && hasOrigen()) base.origen = origenBtn.dataset.origen;
     const precio = intOrNull($('#sellPrecio').value, 'El precio final', { required: true });
     extra = combo ? comboItems.map((c) => ({ u: c.u, precio: intOrNull(c.precio, `El precio de ${c.u.modelo}`, { required: true }) })) : [];
     const nota = $('#sellNota').value.trim();
@@ -571,7 +593,7 @@ const UFIELDS = {
   uModelo: 'modelo', uMarca: 'marca', uColor: 'color', uPedido: 'pedido', uCosto: 'costo',
   uFPedido: 'fecha_pedido', uFLlegada: 'fecha_llegada', uEstado: 'estado_llegada',
   uFPub: 'fecha_publicacion', uPPub: 'precio_publicado', uConsultas: 'consultas',
-  uFVenta: 'fecha_venta', uPFinal: 'precio_final', uCob: 'domicilio_cobrado', uDom: 'costo_domicilio', uCanal: 'canal', uNotas: 'notas'
+  uFVenta: 'fecha_venta', uPFinal: 'precio_final', uCob: 'domicilio_cobrado', uDom: 'costo_domicilio', uCanal: 'canal', uOrigen: 'origen', uNotas: 'notas'
 };
 
 function fillProductoSelect(sel) {
@@ -591,9 +613,10 @@ function openUnit(u, { dup = false } = {}) {
   $('#uCombo').checked = !!src.combo;
   if (!u) { $('#uFPedido').value = hoy(); $('#uEstado').value = ''; $('#uConsultas').value = 0; }
   if (dup) {   // la copia arranca sin venta ni consultas
-    for (const id of ['uFVenta', 'uPFinal', 'uCob', 'uDom', 'uCanal']) $('#' + id).value = '';
+    for (const id of ['uFVenta', 'uPFinal', 'uCob', 'uDom', 'uCanal', 'uOrigen']) $('#' + id).value = '';
     $('#uCombo').checked = false; $('#uConsultas').value = 0;
   }
+  $('#uOrigenField').hidden = !hasOrigen();
   fillProductoSelect(src.producto_id);
   $('#uCantWrap').hidden = !creating;
   $('#uCant').value = 1;
@@ -655,6 +678,7 @@ function collectUnit() {
     row.domicilio_cobrado = intOrNull($('#uCob').value, 'El domicilio cobrado');
     row.costo_domicilio = intOrNull($('#uDom').value, 'El costo del domicilio');
     row.canal = textOrNull($('#uCanal').value);
+    if (hasOrigen()) row.origen = textOrNull($('#uOrigen').value);
     row.combo = $('#uCombo').checked;
     if ((row.fecha_venta === null) !== (row.precio_final === null)) throw new Error('Para la venta van juntos la fecha y el precio final (o los dos vacíos)');
   }
@@ -743,6 +767,27 @@ function renderRes() {
     h('td', { 'data-l': 'Días venta', class: 'rot ' + rotClass(r.dias_prom_venta), text: r.dias_prom_venta === null ? '—' : String(r.dias_prom_venta).replace('.', ',') }),
     h('td', { 'data-l': 'Veredicto', class: 'verdict' }, h('span', { class: 'vtag ' + vClass(r.veredicto), text: r.veredicto })),
     h('td', { 'data-l': 'Precio obj.', text: moneyOr(r.precio_objetivo) }))));
+  renderOrigenes();
+}
+
+// Ventas por origen: cómo supo de Flick cada cliente. Las ventas sin el dato van aparte, al final.
+function renderOrigenes() {
+  const vendidas = INV.units.filter((u) => u.fecha_venta);
+  $('#origenBox').hidden = !hasOrigen() || !vendidas.length;
+  if ($('#origenBox').hidden) return;
+  const grupos = new Map();
+  for (const u of vendidas) {
+    const k = u.origen || '';
+    const g = grupos.get(k) || { n: 0, ingresos: 0, utilidad: 0 };
+    g.n += 1; g.ingresos += u.precio_final || 0; g.utilidad += u.utilidad || 0;
+    grupos.set(k, g);
+  }
+  const filas = [...grupos.entries()].sort((a, b) => (a[0] === '') - (b[0] === '') || b[1].n - a[1].n || a[0].localeCompare(b[0], 'es'));
+  $('#origenRows').replaceChildren(...filas.map(([k, g]) => h('tr', {},
+    h('th', { scope: 'row', class: k ? '' : 'muted', text: k || 'Sin registrar' }),
+    h('td', { 'data-l': 'Ventas', text: String(g.n) }),
+    h('td', { 'data-l': 'Ingresos', text: money(g.ingresos) }),
+    h('td', { 'data-l': 'Utilidad', class: g.utilidad > 0 ? 'pos' : g.utilidad < 0 ? 'neg' : 'muted', text: money(g.utilidad) }))));
 }
 document.querySelectorAll('.res-sort').forEach((t) => t.addEventListener('click', () => {
   INV.sort = t.dataset.sort;
@@ -773,7 +818,7 @@ $('#csvInv').addEventListener('click', () => {
     ['id', 'ID'], ['modelo', 'Modelo'], ['marca', 'Marca'], ['color', 'Color'], ['pedido', 'Pedido'], ['costo', 'Costo pagado'],
     ['fecha_pedido', 'Fecha pedido'], ['fecha_llegada', 'Fecha llegada'], ['estado_llegada', 'Estado llegada'],
     ['fecha_publicacion', 'Fecha publicación'], ['precio_publicado', 'Precio publicado'], ['consultas', 'Consultas'],
-    ['fecha_venta', 'Fecha venta'], ['precio_final', 'Precio final'], ['domicilio_cobrado', 'Domicilio cobrado'], ['costo_domicilio', 'Costo domicilio'], ['canal', 'Canal'], ['combo', 'Combo'],
+    ['fecha_venta', 'Fecha venta'], ['precio_final', 'Precio final'], ['domicilio_cobrado', 'Domicilio cobrado'], ['costo_domicilio', 'Costo domicilio'], ['canal', 'Canal'], ['origen', 'Origen'], ['combo', 'Combo'],
     ['utilidad', 'Utilidad'], ['margen', 'Margen'], ['dias_inventario', 'Días inventario'], ['dias_desde_llegada', 'Días desde llegada'],
     ['producto_id', 'Producto web'], ['notas', 'Notas']]));
 });
@@ -849,3 +894,134 @@ $('#gastoDelete').addEventListener('click', async () => {
     await loadInv(true);
   } catch (err) { toast('No se pudo eliminar: ' + err.message, 'err'); }
 });
+
+/* ---------- Visitas (medir.js -> tabla visitas; se leen las vistas ya agrupadas por día) ---------- */
+
+// primer día del periodo, en fecha de Bogotá (igual que agrupan las vistas)
+function visDesde(days) {
+  const [y, m, d] = hoy().split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d - (days - 1))).toISOString().slice(0, 10);
+}
+
+async function loadVis(force = false) {
+  if (VIS.loading && !force) return VIS.loading;
+  VIS.loading = (async () => {
+    // siempre se traen 30 días; el selector de 7 días filtra en el navegador
+    const desde = visDesde(30);
+    const [o, p, n] = await Promise.all([
+      sb.from('visitas_dia_origen').select('*').gte('dia', desde),
+      sb.from('visitas_dia_producto').select('*').gte('dia', desde),
+      sb.from('productos').select('id,nombre')
+    ]);
+    const err = o.error || p.error;
+    if (err) throw err;
+    VIS.origen = o.data; VIS.producto = p.data; VIS.error = ''; VIS.loaded = true;
+    VIS.nombres = new Map((n.data || []).map((x) => [x.id, x.nombre]));   // si esto falla, se muestra el id
+  })();
+  try { await VIS.loading; }
+  catch (err) {
+    VIS.loaded = true;
+    // 42P01 / PGRST205: la vista no existe todavía
+    VIS.error = /42P01|PGRST205|does not exist|schema cache/i.test(`${err.code} ${err.message}`)
+      ? 'Falta crear las tablas de visitas en la base (supabase/004_visitas.sql).'
+      : 'No se pudieron cargar las visitas: ' + err.message;
+  }
+  finally { VIS.loading = null; }
+  if (INV.section === 'visitas') renderVis();
+}
+
+const ORIGEN_LABEL = {
+  directo: 'Directo', google: 'Google', bing: 'Bing', instagram: 'Instagram', tiktok: 'TikTok', facebook: 'Facebook',
+  whatsapp: 'WhatsApp', chatgpt: 'ChatGPT', perplexity: 'Perplexity', claude: 'Claude', copilot: 'Copilot', gemini: 'Gemini', otro: 'Otro sitio'
+};
+const ORIGENES_IA = new Set(['chatgpt', 'perplexity', 'claude', 'copilot', 'gemini']);
+const pctEntero = (a, b) => (b ? `${Math.round((a / b) * 100)}%` : '—');
+
+function renderVis() {
+  document.querySelectorAll('.vis-range').forEach((x) => x.setAttribute('aria-selected', String(+x.dataset.days === VIS.days)));
+  if (!VIS.loaded) {
+    $('#visSummary').textContent = 'Cargando…';
+    $('#visKpis').replaceChildren(...Array.from({ length: 4 }, () => h('div', { class: 'kpi skel-kpi' })));
+    $('#visBody').hidden = true; $('#visEmpty').hidden = true;
+    return;
+  }
+  if (VIS.error) {
+    $('#visSummary').textContent = '';
+    $('#visKpis').replaceChildren();
+    $('#visBody').hidden = true; $('#visEmpty').hidden = false;
+    $('#visEmptyText').textContent = VIS.error;
+    return;
+  }
+  const desde = visDesde(VIS.days);
+  const origen = VIS.origen.filter((r) => r.dia >= desde);
+  const producto = VIS.producto.filter((r) => r.dia >= desde);
+  const suma = (rows, k) => rows.reduce((s, r) => s + (r[k] || 0), 0);
+
+  const visitas = suma(origen, 'visitas');
+  // "lo vieron": se suma por producto. Una visita que ve tres productos cuenta en los tres.
+  const vistas = suma(producto.filter((r) => r.producto), 'vistas');
+  const clics = suma(producto, 'whatsapp');
+  const deIA = suma(origen.filter((r) => ORIGENES_IA.has(r.origen)), 'visitas');
+  $('#visSummary').textContent = `Últimos ${VIS.days} días, desde el ${fmtFecha(desde)}. Solo flickbga.com.`;
+  $('#visKpis').replaceChildren(
+    kpi('Visitas', String(visitas), `${String(visitas / VIS.days < 10 ? (visitas / VIS.days).toFixed(1).replace('.', ',') : Math.round(visitas / VIS.days))} por día`),
+    kpi('Vistas de producto', String(vistas), 'ventana o página del producto'),
+    kpi('Clics a WhatsApp', String(clics), visitas ? `${pctEntero(clics, visitas)} de las visitas` : '—', clics ? 'good' : ''),
+    kpi('Desde una IA', String(deIA), 'ChatGPT, Perplexity, Claude…'));
+
+  if (!visitas && !vistas && !clics) {
+    $('#visBody').hidden = true; $('#visEmpty').hidden = false;
+    $('#visEmptyText').textContent = 'Todavía no hay visitas registradas en este periodo.';
+    return;
+  }
+  $('#visBody').hidden = false; $('#visEmpty').hidden = true;
+
+  // por día: una barra por cada día del periodo, también los que quedaron en cero
+  const porDia = new Map();
+  for (const r of origen) porDia.set(r.dia, (porDia.get(r.dia) || 0) + r.visitas);
+  const dias = Array.from({ length: VIS.days }, (_, i) => visDesde(VIS.days - i));
+  const max = Math.max(1, ...dias.map((d) => porDia.get(d) || 0));
+  $('#visDias').style.setProperty('--n', String(VIS.days));
+  $('#visDias').setAttribute('aria-label', `Visitas por día: ${dias.map((d) => `${fmtFecha(d)}, ${porDia.get(d) || 0}`).join('; ')}`);
+  $('#visDias').replaceChildren(...dias.map((d, i) => {
+    const n = porDia.get(d) || 0;
+    const etiqueta = VIS.days <= 7 || i % 5 === 0 || i === dias.length - 1;
+    return h('div', { class: 'vbar', title: `${fmtFecha(d)}: ${plural2(n, 'visita', 'visitas')}` },
+      h('span', { class: 'vbar-n tnum', text: n ? String(n) : '' }),
+      h('span', { class: 'vbar-fill' + (n ? '' : ' is-zero'), style: `height:${n ? Math.max(4, Math.round((n / max) * 100)) : 0}%` }),
+      h('span', { class: 'vbar-d', text: etiqueta ? fmtFecha(d).replace(' de ', ' ') : '' }));
+  }));
+
+  // por producto
+  const porProd = new Map();
+  for (const r of producto) {
+    const k = r.producto || '';
+    const g = porProd.get(k) || { vistas: 0, whatsapp: 0 };
+    g.vistas += r.vistas || 0; g.whatsapp += r.whatsapp || 0;
+    porProd.set(k, g);
+  }
+  const nombre = (id) => VIS.nombres.get(id) || id;
+  const prods = [...porProd.entries()].sort((a, b) => (a[0] === '') - (b[0] === '') || b[1].vistas - a[1].vistas || b[1].whatsapp - a[1].whatsapp);
+  $('#visProductos').replaceChildren(...(prods.length ? prods.map(([id, g]) => h('tr', {},
+    h('th', { scope: 'row', class: id ? '' : 'muted', text: id ? nombre(id) : 'Botón general de WhatsApp' }),
+    h('td', { 'data-l': 'Lo vieron', text: id ? String(g.vistas) : '—' }),
+    h('td', { 'data-l': 'Tocaron WhatsApp', class: g.whatsapp ? 'strong' : 'muted', text: String(g.whatsapp) }),
+    h('td', { 'data-l': 'De cada 100', text: id ? pctEntero(g.whatsapp, g.vistas).replace('%', '') : '—' })))
+    : [h('tr', {}, h('td', { colspan: '4', class: 'muted', text: 'Nadie ha abierto un producto en este periodo.' }))]));
+
+  // por origen: un enlace con ?ref= se muestra con su ref, que dice más que "directo"
+  const porOrigen = new Map();
+  for (const r of origen) {
+    const k = r.ref ? `ref:${r.ref}` : r.origen;
+    const g = porOrigen.get(k) || { visitas: 0, movil: 0, label: r.ref ? `Enlace ?ref=${r.ref}` : (ORIGEN_LABEL[r.origen] || r.origen) };
+    g.visitas += r.visitas; if (r.movil) g.movil += r.visitas;
+    porOrigen.set(k, g);
+  }
+  const origenes = [...porOrigen.values()].sort((a, b) => b.visitas - a.visitas || a.label.localeCompare(b.label, 'es'));
+  $('#visOrigenes').replaceChildren(...origenes.map((g) => h('tr', {},
+    h('th', { scope: 'row', text: g.label }),
+    h('td', { 'data-l': 'Visitas', text: String(g.visitas) }),
+    h('td', { 'data-l': 'Parte', text: pctEntero(g.visitas, visitas) }),
+    h('td', { 'data-l': 'En celular', text: pctEntero(g.movil, g.visitas) }))));
+}
+document.querySelectorAll('.vis-range').forEach((t) => t.addEventListener('click', () => { VIS.days = +t.dataset.days; renderVis(); }));

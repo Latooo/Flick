@@ -46,6 +46,7 @@ Sitio estático: HTML, CSS y JS sin build. Los productos se leen de Supabase (ve
 | `productos.json` | Datos de la tienda y categorías; respaldo de los productos (la lista `productos` la pone al día el generador) |
 | `producto/` | Una página por producto (`/producto/<id>/`). Generadas: no se editan a mano |
 | `producto.js` | Menú, galería y precio al día de las páginas de producto |
+| `medir.js` | Medición propia: visitas, vistas de producto y clics a WhatsApp (ver "Medición") |
 | `img/` | Fotos de producto (1600 × 1600) |
 | `img/thumb/` | Miniaturas WebP de las fotos (640 px para las tarjetas, 200 px para tiras y panel) |
 | `_headers` | Caché del navegador en Netlify para `img/` y `media/` |
@@ -66,6 +67,8 @@ Para que la página se lea sin JavaScript (buscadores y asistentes de IA), parte
 - **Zonas y costos de entrega:** `sitio.entrega` en `productos.json`, la lista `#deliveryGrid` de `index.html` y la pregunta "¿A dónde entregan…?" de las preguntas frecuentes.
 - **Preguntas frecuentes:** la sección `#preguntas` de `index.html` y el bloque `FAQPage` del `<head>` (mismo texto).
 - **WhatsApp, redes y ciudad:** `sitio` en `productos.json`, el pie de `index.html` y el bloque `Store` del `<head>`.
+- **Horario de entregas:** la pregunta "¿En qué horario atienden?" y `openingHoursSpecification` del bloque `Store`; también el Perfil de Negocio de Google.
+- **Opciones de "cómo nos conoció":** el `check` de `origen` en `supabase/003_inventario.sql`, la lista `ORIGENES` de `admin/inventario.js` y el `select` `#uOrigen` de `admin/index.html`.
 
 ## Productos y panel de administrador
 
@@ -88,6 +91,7 @@ Para que la página se lea sin JavaScript (buscadores y asistentes de IA), parte
 | `schema.sql` | Tablas `productos` y `admins`, permisos (RLS y GRANTs) y bucket `productos` de Storage. Se puede correr varias veces. |
 | `seed.sql` | Carga inicial de los productos, generada desde `productos.json`. |
 | `002_storage_select.sql` | Política para que los admins puedan listar y borrar fotos en Storage. |
+| `004_visitas.sql` | Tabla `visitas` de la medición propia y las vistas que lee el panel. Cualquiera inserta; solo los admins leen y borran. Se puede correr varias veces. |
 
 ### `scripts/`
 
@@ -133,6 +137,18 @@ Como el workflow escribe en `main`, antes de trabajar en otra rama hay que traer
 GitHub pausa los workflows con horario si el repo pasa 60 días sin commits. Si eso pasa, se reactivan desde la pestaña Actions.
 
 Si Supabase no responde, llega una lista vacía o de repente llega menos de la mitad de los productos, el script no escribe nada.
+
+### Medición
+
+`medir.js` registra en la tabla `visitas` de Supabase tres cosas: que se abrió una página, que se vio un producto (su ventana en el catálogo o su página) y que se tocó un enlace de WhatsApp. Con cada registro va de dónde llegó la persona (Google, Instagram, ChatGPT…, sacado del sitio de origen), el `?ref=` del enlace si lo trae, un código al azar que dura lo que dure la pestaña y si era celular. No usa cookies ni guarda IP ni nada que identifique a alguien.
+
+No cuenta: robots, vistas previas ni pruebas locales (solo `flickbga.com`), ni el navegador donde se haya iniciado sesión en el panel.
+
+Se ve en el panel, pestaña **Visitas**. La tabla acepta inserciones de cualquiera (con la clave pública) y solo los administradores pueden leerla o borrarla; por eso cada columna tiene formato y largo cerrados en `supabase/004_visitas.sql`.
+
+Para que una visita no caiga en "directo", los enlaces propios pueden llevar `?ref=`: por ejemplo `https://flickbga.com/?ref=ig` en la biografía de Instagram.
+
+Aparte, cada venta puede llevar **cómo nos conoció** el cliente (columna `origen` de `inventario`), que es distinto del canal por donde se cerró.
 
 ### Keep-alive
 

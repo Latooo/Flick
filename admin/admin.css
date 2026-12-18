@@ -516,6 +516,29 @@ body.form-open .sections { display: none; }
 .vtag.muted { color: var(--muted); background: transparent; border: 1px solid var(--line-strong); }
 .res-note { margin-top: 10px; }
 
+/* ---------- Visitas y ventas por origen ---------- */
+.sub-title { font-size: 1.25rem; letter-spacing: .04em; margin: 26px 0 6px; }
+.sub-title + .muted { margin-bottom: 10px; }
+.vbars {
+  display: grid; grid-template-columns: repeat(var(--n, 30), minmax(0, 1fr)); gap: 3px; align-items: end;
+  height: 170px; padding: 12px 12px 8px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+}
+.vbar { height: 100%; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 16px 1fr 16px; justify-items: center; align-items: end; }
+.vbar-n { grid-row: 1; font-size: .66rem; color: var(--muted); line-height: 1; }
+.vbar-fill { grid-row: 2; width: 100%; max-width: 26px; background: var(--accent); border-radius: 3px 3px 0 0; align-self: end; }
+.vbar-fill.is-zero { height: 1px !important; background: var(--line-strong); }
+.vbar-d { grid-row: 3; font-size: .62rem; color: var(--muted); white-space: nowrap; line-height: 1; align-self: end; }
+.vbar:first-child .vbar-d { justify-self: start; }
+.vbar:last-child .vbar-d { justify-self: end; }
+@media (max-width: 640px) {
+  .vbars { gap: 1px; padding-inline: 8px; }
+  .vbar-n { visibility: hidden; }
+  /* cinco secciones: que quepan sin tener que deslizar */
+  .sections { gap: 0; padding-left: 8px; padding-right: 8px; }
+  .section-link { padding-left: 8px; padding-right: 8px; font-size: .82rem; }
+}
+
+
 /* gastos */
 .gdate { flex: none; width: 64px; font-size: .82rem; font-weight: 700; color: var(--muted); }
 .gmonto { font-size: .98rem; }

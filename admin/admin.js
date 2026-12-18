@@ -118,6 +118,8 @@ async function enter(session) {
     return;
   }
   $('#whoami').textContent = session.user.email || '';
+  // medir.js no cuenta las visitas de este navegador
+  try { localStorage.setItem('flick_no_medir', '1'); } catch (err) { /* sin localStorage no pasa nada */ }
   show('app');
   if (window.onAppEnter) window.onAppEnter();   // secciones de inventario (inventario.js)
   await bootApp();

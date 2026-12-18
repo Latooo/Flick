@@ -374,7 +374,7 @@ def pagina_producto(p, datos, ent):
     wa_pedir = url_whatsapp(sitio, sitio['mensaje_whatsapp'], p['nombre'])
     wa_vuelve = url_whatsapp(sitio, sitio.get('mensaje_whatsapp_agotado') or sitio['mensaje_whatsapp'], p['nombre'])
     wa_general = url_whatsapp(sitio, sitio['mensaje_whatsapp_general'])
-    boton = (f'<a class="btn btn-wa" id="pdpWa" href="{e(wa_vuelve if agotado else wa_pedir)}" target="_blank" rel="noopener">'
+    boton = (f'<a class="btn btn-wa" id="pdpWa" href="{e(wa_vuelve if agotado else wa_pedir)}" data-producto="{p["id"]}" target="_blank" rel="noopener">'
              f'{ICONO_WA}<span id="pdpWaTexto">{"Preguntar si vuelve" if agotado else "Pedir por WhatsApp"}</span></a>')
     estado = ('<p class="pdp-estado" id="pdpEstado">Agotado por ahora. Escríbenos y te contamos si lo vamos a traer otra vez.</p>'
               if agotado else '<p class="pdp-estado" id="pdpEstado" hidden></p>')
@@ -497,6 +497,7 @@ def pagina_producto(p, datos, ent):
       <div>
         <p class="foot-brand">{marca_mayus}</p>
         <p class="foot-line">{e(sitio["ciudad"])}</p>
+        <p class="foot-line foot-nota">Contamos las visitas de forma anónima, sin cookies.</p>
       </div>
       <div>
         <p class="foot-head">Catálogo</p>
@@ -516,6 +517,7 @@ def pagina_producto(p, datos, ent):
   </a>
 
   <script type="application/json" id="pdpDatos">{json_ld(vivo)}</script>
+  <script src="/medir.js"></script>
   <script src="/producto.js"></script>
 </body>
 </html>

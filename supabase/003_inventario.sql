@@ -26,7 +26,8 @@ create table if not exists public.inventario (
   precio_final      integer null check (precio_final >= 0),
   costo_domicilio   integer null check (costo_domicilio >= 0),   -- lo que le COSTÓ a Flick (domiciliario); null = no se registró
   domicilio_cobrado integer null check (domicilio_cobrado >= 0), -- lo que el cliente PAGÓ aparte por el domicilio
-  canal             text null check (canal in ('Marketplace', 'Instagram', 'WhatsApp', 'TikTok', 'Conocido', 'Discord')),
+  canal             text null check (canal in ('Marketplace', 'Instagram', 'WhatsApp', 'TikTok', 'Conocido', 'Discord')),  -- por dónde se cerró la venta
+  origen            text null check (origen in ('Marketplace', 'Instagram', 'TikTok', 'Google', 'IA', 'Recomendado', 'Cartel o QR', 'Ya nos conocía', 'Otro')),  -- cómo supo de Flick el cliente; null = no se le preguntó
   combo             boolean not null default false,
   notas             text null,
   created_at        timestamptz not null default now(),
@@ -39,6 +40,7 @@ create table if not exists public.inventario (
 
 -- columnas agregadas después de la primera versión (la tabla ya existe en Supabase)
 alter table public.inventario add column if not exists domicilio_cobrado integer null check (domicilio_cobrado >= 0);
+alter table public.inventario add column if not exists origen text null check (origen in ('Marketplace', 'Instagram', 'TikTok', 'Google', 'IA', 'Recomendado', 'Cartel o QR', 'Ya nos conocía', 'Otro'));
 
 create index if not exists inventario_modelo_idx on public.inventario (modelo);
 create index if not exists inventario_producto_idx on public.inventario (producto_id);

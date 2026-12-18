@@ -495,7 +495,7 @@ function modalHTML(p) {
       ${specs.length ? `<table class="specs"><caption class="sr-only" style="position:absolute;left:-9999px">Especificaciones</caption><tbody>${specs.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>` : ''}
       ${hasValue(p.nota_honesta) ? `<div class="honest" role="note">${ICONS.warn}<div><p class="honest-title">Tenlo en cuenta</p><p>${esc(p.nota_honesta)}</p></div></div>` : ''}
       ${colores.length ? `<div class="chips"><span class="chips-label">Colores</span>${colores.map((c) => `<span class="chip">${esc(c)}</span>`).join('')}</div>` : ''}
-      <a class="btn btn-wa" href="${esc(whatsappUrl(p))}" target="_blank" rel="noopener">${ICONS.wa}${p.agotado ? 'Preguntar si vuelve' : 'Pedir por WhatsApp'}</a>
+      <a class="btn btn-wa" href="${esc(whatsappUrl(p))}" data-producto="${esc(p.id)}" target="_blank" rel="noopener">${ICONS.wa}${p.agotado ? 'Preguntar si vuelve' : 'Pedir por WhatsApp'}</a>
       <p class="modal-page"><a href="producto/${esc(p.id)}/">Abrir la página de este producto</a></p>
     </div>`;
 }
@@ -506,6 +506,7 @@ function openModal(id, opener) {
   lastFocus = opener || document.activeElement;
   const body = $('#modalBody');
   body.innerHTML = modalHTML(p);
+  if (window.flickMedir) window.flickMedir('producto', p.id);   // medir.js: vista de producto
   watchImages(body);
 
   // thumbnails swap the main image (placeholder stays underneath)

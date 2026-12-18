@@ -74,6 +74,7 @@
       <a class="section-link" href="#inventario" data-section="inventario">Inventario</a>
       <a class="section-link" href="#resumen" data-section="resumen">Resumen</a>
       <a class="section-link" href="#gastos" data-section="gastos">Gastos</a>
+      <a class="section-link" href="#visitas" data-section="visitas">Visitas</a>
     </nav>
 
     <section id="listView" class="wrap">
@@ -253,6 +254,17 @@
         </table>
       </div>
       <p class="muted small res-note">Precio objetivo = costo promedio con 40% de margen, redondeado a $500. Es un piso de referencia, no el precio de venta.</p>
+
+      <div id="origenBox" hidden>
+        <h2 class="display sub-title">Ventas por origen</h2>
+        <p class="muted small">Cómo supo de Flick cada cliente. Es distinto del canal, que es por dónde se cerró la venta.</p>
+        <div class="table-wrap">
+          <table class="rtable tnum">
+            <thead><tr><th scope="col">Origen</th><th scope="col">Ventas</th><th scope="col">Ingresos</th><th scope="col">Utilidad</th></tr></thead>
+            <tbody id="origenRows"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <!-- ===== Gastos (tabla gastos) ===== -->
@@ -266,6 +278,43 @@
       </div>
       <ul id="gasRows" class="rows"></ul>
       <div id="gasEmpty" class="empty" hidden><p>Todavía no hay gastos registrados.</p></div>
+    </section>
+
+    <!-- ===== Visitas (tabla visitas; vistas visitas_dia_origen y visitas_dia_producto) ===== -->
+    <section id="visView" class="wrap" hidden>
+      <div class="page-head">
+        <div>
+          <h1 class="display page-title">Visitas</h1>
+          <p id="visSummary" class="muted small tnum">Cargando…</p>
+        </div>
+        <div class="seg" role="tablist" aria-label="Periodo">
+          <button class="tab vis-range" role="tab" data-days="7" aria-selected="false" type="button">7 días</button>
+          <button class="tab vis-range" role="tab" data-days="30" aria-selected="true" type="button">30 días</button>
+        </div>
+      </div>
+      <div id="visKpis" class="kpis"></div>
+      <div id="visBody">
+        <h2 class="display sub-title">Por día</h2>
+        <div id="visDias" class="vbars" role="img" aria-label="Visitas por día"></div>
+
+        <h2 class="display sub-title">Por producto</h2>
+        <div class="table-wrap">
+          <table class="rtable tnum">
+            <thead><tr><th scope="col">Producto</th><th scope="col">Lo vieron</th><th scope="col">Tocaron WhatsApp</th><th scope="col">De cada 100</th></tr></thead>
+            <tbody id="visProductos"></tbody>
+          </table>
+        </div>
+
+        <h2 class="display sub-title">De dónde llegan</h2>
+        <div class="table-wrap">
+          <table class="rtable tnum">
+            <thead><tr><th scope="col">Origen</th><th scope="col">Visitas</th><th scope="col">Parte</th><th scope="col">En celular</th></tr></thead>
+            <tbody id="visOrigenes"></tbody>
+          </table>
+        </div>
+        <p class="muted small res-note">Cuenta visitas, no personas: sin cookies no se sabe si alguien volvió otro día. No entran los robots ni este navegador. "Directo" es quien llegó sin decir de dónde (WhatsApp, apps, o escribiendo la dirección).</p>
+      </div>
+      <div id="visEmpty" class="empty" hidden><p id="visEmptyText"></p></div>
     </section>
   </div>
 
@@ -337,6 +386,7 @@
             <button type="button" class="pill" data-v="0">No</button>
             <button type="button" class="pill" data-v="5000">$5.000</button>
             <button type="button" class="pill" data-v="10000">$10.000</button>
+            <button type="button" class="pill" data-v="15000">$15.000</button>
           </div>
           <input id="sellCob" inputmode="numeric" class="tnum" placeholder="Otro valor" aria-label="Domicilio que pagó el cliente">
         </div>
@@ -350,7 +400,8 @@
         </div>
       </fieldset>
 
-      <div class="field"><span>Canal</span><div class="pills" id="sellCanal"></div></div>
+      <div class="field"><span>Canal <em class="muted">por dónde se cerró</em></span><div class="pills" id="sellCanal"></div></div>
+      <div class="field" id="sellOrigenField"><span>¿Cómo nos conoció? <em class="muted">opcional</em></span><div class="pills" id="sellOrigen"></div></div>
       <label class="field"><span>Nota <em class="muted">opcional, se agrega a las notas</em></span><input id="sellNota" autocomplete="off"></label>
       <div id="sellCalc" class="calc tnum"></div>
       <p id="sellError" class="error" role="alert" hidden></p>
@@ -405,6 +456,9 @@
         <div class="two">
           <label class="field"><span>Canal</span>
             <select id="uCanal"><option value="">—</option><option>Marketplace</option><option>Instagram</option><option>WhatsApp</option><option>TikTok</option><option>Conocido</option><option>Discord</option></select>
+          </label>
+          <label class="field" id="uOrigenField"><span>¿Cómo nos conoció?</span>
+            <select id="uOrigen"><option value="">—</option><option>Marketplace</option><option>Instagram</option><option>TikTok</option><option>Google</option><option>IA</option><option>Recomendado</option><option>Cartel o QR</option><option>Ya nos conocía</option><option>Otro</option></select>
           </label>
         </div>
         <label class="switch switch-accent"><input id="uCombo" type="checkbox"><span class="track"></span><span>Combo</span></label>
