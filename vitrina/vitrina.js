@@ -80,9 +80,11 @@ function whatsappUrl(p) {
   return `https://wa.me/${DATA.sitio.whatsapp}?text=${encodeURIComponent(template.replace('{producto}', p.nombre))}`;
 }
 
-// Same rules as priceHTML() in app.js: nothing when prices are off, sold out or not an integer.
+// Same rules as priceHTML() in app.js: nothing when prices are off or precio is not an integer;
+// sold out with a price shows it as "Último precio".
 function priceHTML(p) {
-  if (DATA.sitio.mostrar_precios !== true || p.agotado || !isInt(p.precio)) return '';
+  if (DATA.sitio.mostrar_precios !== true || !isInt(p.precio)) return '';
+  if (p.agotado) return `<div class="price price-ultimo"><p class="price-now"><span class="price-label">Último precio</span><strong class="price-val">${money(p.precio)}</strong></p></div>`;
   if (isInt(p.precio_regular) && p.precio_regular > p.precio) {
     const label = hasValue(DATA.sitio.promo_etiqueta) ? `<span class="price-label">${esc(DATA.sitio.promo_etiqueta)}</span>` : '';
     return `<div class="price price-promo"><p class="price-reg"><span class="price-label">Precio regular</span><s>${money(p.precio_regular)}</s></p><p class="price-now">${label}<strong class="price-val">${money(p.precio)}</strong></p></div>`;

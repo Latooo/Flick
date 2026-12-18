@@ -559,7 +559,9 @@ function renderPreview() {
     first ? (first.preview ? h('img', { src: first.preview, alt: '' }) : thumbImg(first.url, 640)) : null,
     agotado ? h('span', { class: 'pribbon', text: 'Agotado' }) : null);
   let price = null;
-  if (!agotado && precio > 0) {
+  if (agotado && precio > 0) {
+    price = h('div', { class: 'pprice pprice-ultimo' }, h('p', {}, h('span', { class: 'lbl', text: 'Último precio' }), h('strong', { text: money(precio) })));
+  } else if (precio > 0) {
     price = reg > precio
       ? h('div', { class: 'pprice' },
           h('p', {}, h('span', { class: 'lbl', text: 'Precio regular' }), h('s', { text: money(reg) })),

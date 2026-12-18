@@ -169,13 +169,18 @@ def revisar_caida(filas):
 # ---------- piezas compartidas ----------
 
 def precio_visible(p, sitio):
-    return sitio.get('mostrar_precios') is True and not p.get('agotado') and es_entero(p.get('precio'))
+    """El precio se muestra si los precios estan encendidos y el producto tiene precio, este
+    disponible o agotado. Para que un agotado no lo muestre, se le borra el precio en el panel."""
+    return sitio.get('mostrar_precios') is True and es_entero(p.get('precio'))
 
 
 def bloque_precio(p, sitio, condicion=False):
     """Igual a priceHTML() de app.js."""
     if not precio_visible(p, sitio):
         return ''
+    if p.get('agotado'):
+        return ('<div class="price price-ultimo"><p class="price-now"><span class="price-label">Último precio</span>'
+                f'<strong class="price-val">{plata(p["precio"])}</strong></p></div>')
     reg = p.get('precio_regular')
     if es_entero(reg) and reg > p['precio']:
         etiqueta = f'<span class="price-label">{e(sitio["promo_etiqueta"])}</span>' if tiene(sitio.get('promo_etiqueta')) else ''
@@ -269,7 +274,10 @@ def descripcion_meta(p, sitio, ent):
     if tiene(p.get('gancho')):
         partes.append(str(p['gancho']).strip())
     if p.get('agotado'):
-        partes.append('Agotado por ahora: pregunta por WhatsApp si vuelve.')
+        if precio_visible(p, sitio):
+            partes.append(f'Agotado por ahora (último precio: {plata(p["precio"])}): pregunta por WhatsApp si vuelve.')
+        else:
+            partes.append('Agotado por ahora: pregunta por WhatsApp si vuelve.')
     else:
         if precio_visible(p, sitio):
             partes.append(f'{plata(p["precio"])}.')
@@ -302,15 +310,15 @@ def datos_estructurados(p, sitio, cat, url):
     specs = [(k, v) for k, v in (p.get('specs') or {}).items() if tiene(v)]
     if specs:
         producto['additionalProperty'] = [{'@type': 'PropertyValue', 'name': k, 'value': str(v)} for k, v in specs]
-    # La oferta solo va cuando el precio esta a la vista en la pagina (disponible y con precio):
-    # los datos estructurados no pueden decir algo que la pagina no muestra.
+    # La oferta solo va cuando el precio esta a la vista en la pagina: los datos estructurados
+    # no pueden decir algo que la pagina no muestra. Un agotado con precio va como OutOfStock.
     if precio_visible(p, sitio):
         producto['offers'] = {
             '@type': 'Offer',
             'url': url,
             'price': p['precio'],
             'priceCurrency': 'COP',
-            'availability': 'https://schema.org/InStock',
+            'availability': 'https://schema.org/' + ('OutOfStock' if p.get('agotado') else 'InStock'),
             'itemCondition': 'https://schema.org/NewCondition',
             'seller': {'@id': SITIO + '/#negocio'},
         }

@@ -66,7 +66,8 @@ function setupGallery() {
 /* ---------- precio y disponibilidad al día ---------- */
 // Igual a priceHTML() de app.js.
 function priceHTML(d) {
-  if (d.mostrar_precios !== true || d.agotado || !isInt(d.precio)) return '';
+  if (d.mostrar_precios !== true || !isInt(d.precio)) return '';
+  if (d.agotado) return `<div class="price price-ultimo"><p class="price-now"><span class="price-label">Último precio</span><strong class="price-val">${money(d.precio)}</strong></p></div>`;
   if (isInt(d.precio_regular) && d.precio_regular > d.precio) {
     const label = hasValue(d.promo_etiqueta) ? `<span class="price-label">${esc(d.promo_etiqueta)}</span>` : '';
     const note = hasValue(d.promo_condicion) ? `<p class="price-cond">${esc(d.promo_condicion)}</p>` : '';

@@ -329,10 +329,13 @@ function setupNavToggle() {
 /* ---------- price ---------- */
 const isInt = (v) => Number.isInteger(v);
 
-// '' unless prices are on, the product is in stock and precio is an integer.
+// '' unless prices are on and precio is an integer.
+// Sold out with a price: shown as "Último precio", muted and without the promo lines.
+// To hide the price of a sold-out product, clear its price in the panel.
 // precio_regular only counts when it is an integer above precio.
 function priceHTML(p, { cond = false } = {}) {
-  if (DATA.sitio.mostrar_precios !== true || p.agotado || !isInt(p.precio)) return '';
+  if (DATA.sitio.mostrar_precios !== true || !isInt(p.precio)) return '';
+  if (p.agotado) return `<div class="price price-ultimo"><p class="price-now"><span class="price-label">Último precio</span><strong class="price-val">${money(p.precio)}</strong></p></div>`;
   if (isInt(p.precio_regular) && p.precio_regular > p.precio) {
     const label = hasValue(DATA.sitio.promo_etiqueta) ? `<span class="price-label">${esc(DATA.sitio.promo_etiqueta)}</span>` : '';
     const note = cond && hasValue(DATA.sitio.promo_condicion) ? `<p class="price-cond">${esc(DATA.sitio.promo_condicion)}</p>` : '';

@@ -116,7 +116,7 @@ Para que la página se lea sin JavaScript (buscadores y asistentes de IA), parte
 
 Para que buscadores y asistentes de IA lean el catálogo sin ejecutar JavaScript, `scripts/generar_sitio.py` escribe HTML estático a partir de lo que hay en el panel:
 
-- una página por producto en `/producto/<id>/`, con título, descripción, fotos, specs y datos estructurados (`Product`; la oferta con precio solo va cuando el producto está disponible y tiene precio);
+- una página por producto en `/producto/<id>/`, con título, descripción, fotos, specs y datos estructurados (`Product`; la oferta va cuando el producto tiene precio: disponible como `InStock`, agotado como `OutOfStock`);
 - las tarjetas del catálogo dentro de `index.html` (cuando carga `app.js`, las reemplaza con los datos del momento);
 - `sitemap.xml` y la lista `productos` de `productos.json`.
 

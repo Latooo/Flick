@@ -301,6 +301,7 @@ input:disabled + .track { opacity: .5; }
 .pprice .lbl { font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-right: 8px; }
 .pprice s { color: var(--muted); }
 .pprice strong { font-family: var(--font-display); font-weight: 400; font-size: 1.9rem; letter-spacing: 1px; line-height: 1; color: var(--hot); }
+.pprice-ultimo strong { font-size: 1.45rem; color: var(--muted); }
 
 /* ---------- dialogs ---------- */
 .dialog { width: min(92vw, 420px); padding: 22px; background: var(--surface); color: var(--text); border: 1px solid var(--line-strong); border-radius: var(--r-lg); box-shadow: 0 30px 80px -20px rgba(0,0,0,.9); }
