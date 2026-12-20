@@ -192,7 +192,7 @@
       "marca": "Attack Shark",
       "categoria": "mouses",
       "destacado": true,
-      "agotado": true,
+      "agotado": false,
       "colores": [
         "Blanco con pegatinas"
       ],
@@ -403,8 +403,7 @@
       "destacado": false,
       "agotado": false,
       "colores": [
-        "Blanco y negro",
-        "Negro"
+        "Blanco y negro"
       ],
       "gancho": "Base de carga con pantalla que muestra DPI y batería.",
       "descripcion": "La versión PRO del X11: sensor PixArt PAW3315 de hasta 30 000 DPI y base de carga magnética con pantalla a color que muestra el DPI, el polling rate y la batería. El receptor va dentro de la base, así que no hay dongle suelto.",
@@ -440,7 +439,7 @@
       "marca": "AJAZZ",
       "categoria": "mouses",
       "destacado": false,
-      "agotado": false,
+      "agotado": true,
       "colores": [
         "Rojo",
         "Negro"
@@ -477,7 +476,7 @@
       "marca": "AJAZZ",
       "categoria": "mouses",
       "destacado": false,
-      "agotado": false,
+      "agotado": true,
       "colores": [
         "Negro"
       ],
@@ -581,11 +580,11 @@
     },
     {
       "id": "aula-f87-pro",
-      "nombre": "AULA F87 Pro",
+      "nombre": "AULA F87",
       "marca": "AULA",
       "categoria": "teclados",
       "destacado": false,
-      "agotado": false,
+      "agotado": true,
       "colores": [
         "Blanco, negro y azul"
       ],
@@ -684,7 +683,6 @@
       "destacado": false,
       "agotado": false,
       "colores": [
-        "Cristal",
         "Negro"
       ],
       "gancho": "In-ear con driver de 10 mm.",
@@ -745,7 +743,7 @@
       "marca": "Attack Shark",
       "categoria": "superficies",
       "destacado": false,
-      "agotado": false,
+      "agotado": true,
       "colores": [
         "Negro topográfico"
       ],
@@ -774,7 +772,7 @@
       "marca": "Attack Shark",
       "categoria": "superficies",
       "destacado": false,
-      "agotado": true,
+      "agotado": false,
       "colores": [
         "Fucsia topográfico"
       ],
@@ -802,7 +800,7 @@
       "marca": "Genérico",
       "categoria": "superficies",
       "destacado": false,
-      "agotado": false,
+      "agotado": true,
       "colores": [
         "Ojo morado"
       ],
