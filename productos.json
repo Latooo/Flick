@@ -819,6 +819,66 @@
       "placeholder": "45×40",
       "precio": 50000,
       "precio_regular": null
+    },
+    {
+      "id": "pad-45-disenos",
+      "nombre": "Mousepad 45 × 40 — 6 diseños",
+      "marca": "Genérico",
+      "categoria": "superficies",
+      "destacado": false,
+      "agotado": false,
+      "colores": [
+        "Gatos naranja",
+        "Tokyo",
+        "Topográfico neón",
+        "Dragón",
+        "Gato morado",
+        "Flores"
+      ],
+      "gancho": "45 × 40 cm, seis diseños.",
+      "descripcion": "Mousepad de microfibra de 45 × 40 cm. Seis diseños para escoger: gatos naranja, Tokyo, topográfico neón, dragón, gato morado y flores.",
+      "specs": {
+        "Tamaño": "45 × 40 cm",
+        "Superficie": "Microfibra"
+      },
+      "nota_honesta": null,
+      "fotos": [
+        "https://nisegpuyvfujzrcjlhtw.supabase.co/storage/v1/object/public/productos/pad-45-disenos/1797918604248-0.jpg",
+        "https://nisegpuyvfujzrcjlhtw.supabase.co/storage/v1/object/public/productos/pad-45-disenos/1797918606423-1.jpg",
+        "https://nisegpuyvfujzrcjlhtw.supabase.co/storage/v1/object/public/productos/pad-45-disenos/1797918608956-2.jpg",
+        "https://nisegpuyvfujzrcjlhtw.supabase.co/storage/v1/object/public/productos/pad-45-disenos/1797918610401-3.jpg",
+        "https://nisegpuyvfujzrcjlhtw.supabase.co/storage/v1/object/public/productos/pad-45-disenos/1797918612927-5.jpg",
+        "https://nisegpuyvfujzrcjlhtw.supabase.co/storage/v1/object/public/productos/pad-45-disenos/1797918614245-6.jpg"
+      ],
+      "tiene_fotos": true,
+      "placeholder": "45×40",
+      "precio": 45000,
+      "precio_regular": null
+    },
+    {
+      "id": "pad-game-over",
+      "nombre": "Mousepad Game Over 45 × 40",
+      "marca": "Genérico",
+      "categoria": "superficies",
+      "destacado": false,
+      "agotado": false,
+      "colores": [
+        "Game Over"
+      ],
+      "gancho": "45 × 40 cm, precio especial.",
+      "descripcion": "Mousepad de microfibra de 45 × 40 cm con diseño pixel art de marcianitos.",
+      "specs": {
+        "Tamaño": "45 × 40 cm",
+        "Superficie": "Microfibra"
+      },
+      "nota_honesta": "Trae impresa de fábrica una marca de agua tenue en el centro del diseño. Por eso tiene precio especial.",
+      "fotos": [
+        "https://nisegpuyvfujzrcjlhtw.supabase.co/storage/v1/object/public/productos/pad-game-over/1797918632026-0.jpg"
+      ],
+      "tiene_fotos": true,
+      "placeholder": "45×40",
+      "precio": 35000,
+      "precio_regular": null
     }
   ]
 }
